@@ -51,9 +51,18 @@ If something goes wrong, the AI gets a readable error, for example `HTTP 404: no
 
 ## Tested on
 
-| Spec | Operations | Tools made |
-|---|---|---|
-| Petstore (small example) | 3 | 3 |
-| GitHub's REST API | 1,307 | 1,306 (one file upload is skipped) |
+| Spec | Operations | Tools made | Skipped |
+|---|---|---|---|
+| GitHub | 1,307 | 1,306 | 1 file upload |
+| Stripe | 612 | 611 | 1 file upload |
+| Plaid | 354 | 354 | |
+| Asana | 311 | 310 | 1 file upload |
+| Twilio | 197 | 197 | |
+| OpenAI | 148 | 142 | 6 file uploads |
+| Swagger Petstore 3 | 19 | 18 | 1 file upload |
 
-For GitHub, the tests check that every tool has a valid, unique name. They do not call GitHub itself.
+Checked on 27 December 2026 with automatically made-up inputs, sent to stand-in APIs on the same computer. For Asana, Plaid, Petstore 3 and Twilio, the mock server Prism also checked the requests against the spec and accepted them. A few tools per API were not exercised, because the made-up inputs did not meet the spec's rules.
+
+This shows that the tools send well-formed requests. It does not show that the real services would accept them, or that an AI would use the tools well. Twilio, for example, needs basic sign-in, which is not supported yet, so its tools cannot be used for real.
+
+One lesson from this test: OpenAI's spec uses some path inputs it never declares. The reader now adds them, because otherwise the call would go to the wrong address.
