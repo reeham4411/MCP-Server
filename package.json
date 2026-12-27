@@ -1,0 +1,29 @@
+{
+  "name": "specbench-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generate an MCP server from an OpenAPI spec, then measure whether an agent can actually use it.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "mock": "prism mock specs/petstore.yaml --port 4010",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs run",
+    "m0:inspect": "mcp-inspector tsx examples/petstore-by-hand/src/main.ts"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/inspector": "^2.13.0",
+    "@stoplight/prism-cli": "^5.16.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

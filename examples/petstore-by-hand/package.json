@@ -1,0 +1,10 @@
+{
+  "name": "@specbench/example-petstore-by-hand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  }
+}
