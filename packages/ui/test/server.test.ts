@@ -16,8 +16,8 @@ afterAll(() => {
   server.close();
 });
 
-async function tryTool(tool: string, args: object) {
-  const response = await fetch(`${origin}/api/try`, { method: 'POST', body: JSON.stringify({ tool, args }) });
+async function tryTool(tool: string, args: object, server = 'hand-written') {
+  const response = await fetch(`${origin}/api/try`, { method: 'POST', body: JSON.stringify({ server, tool, args }) });
   return (await response.json()) as { requests: string[]; text: string; isError: boolean };
 }
 
@@ -35,6 +35,20 @@ it('describes the Petstore actions in plain words', async () => {
       { title: 'Info for a specific pet', inputs: [{ name: 'petId', required: true, kind: 'text' }] },
     ],
   });
+});
+
+it('lists the generated tools', async () => {
+  const response = await fetch(`${origin}/api/specs/petstore`);
+  expect(await response.json()).toMatchObject({
+    tools: [{ name: 'listPets', request: 'GET /pets' }, { name: 'createPets' }, { name: 'showPetById', inputs: [{ name: 'petId', required: true }] }],
+    skipped: [],
+  });
+});
+
+it('calls a generated tool', async () => {
+  const result = await tryTool('createPets', { id: 5, name: 'Milo' }, 'generated');
+  expect(result).toMatchObject({ requests: ['POST /pets'], isError: false });
+  expect(JSON.parse(result.text)).toEqual({ id: 5, name: 'Milo' });
 });
 
 it('only opens files from the specs folder', async () => {

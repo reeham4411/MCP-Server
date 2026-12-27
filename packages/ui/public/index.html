@@ -14,6 +14,7 @@
       <nav aria-label="Steps">
         <button type="button" data-view="try" aria-pressed="true">Step 0: Use a tool</button>
         <button type="button" data-view="read" aria-pressed="false">Step 1: Read an API</button>
+        <button type="button" data-view="make" aria-pressed="false">Step 2: Make the tools</button>
       </nav>
 
       <section id="try">
@@ -31,12 +32,7 @@
             <button>Ask</button>
           </form>
         </div>
-        <ol class="flow" id="flow" aria-live="polite">
-          <li><b>You</b><span>Waiting for a question</span></li>
-          <li><b>Our server</b><span></span></li>
-          <li><b>Pet shop</b><span></span></li>
-        </ol>
-        <div id="answer" aria-live="polite"></div>
+        <div class="result" aria-live="polite"></div>
       </section>
 
       <section id="read" hidden>
@@ -48,6 +44,17 @@
         </div>
         <p id="count" aria-live="polite"></p>
         <div id="actions"></div>
+      </section>
+
+      <section id="make" hidden>
+        <h2>Tools made by our code</h2>
+        <p>In step 0 the tools were written by hand. Here our code made them from the API's description file.</p>
+        <div class="controls">
+          <label>API <select id="make-spec"></select></label>
+          <label>Search <input id="make-search" type="search" placeholder="for example: create" /></label>
+        </div>
+        <p id="make-count" aria-live="polite"></p>
+        <div id="tools"></div>
       </section>
     </main>
   </body>

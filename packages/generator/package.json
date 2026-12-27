@@ -1,0 +1,11 @@
+{
+  "name": "@specbench/generator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@specbench/core": "0.0.0"
+  }
+}

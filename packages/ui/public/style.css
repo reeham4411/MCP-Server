@@ -42,13 +42,16 @@ form { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); b
 .pet span { color: var(--soft); }
 .error { color: var(--bad); }
 
-#count { margin: 20px 0 12px; color: var(--text); }
+#count, #make-count { margin: 20px 0 12px; color: var(--text); }
 details { border-top: 1px solid var(--line); }
 summary { padding: 12px 4px; cursor: pointer; }
 summary small { margin-left: 8px; color: var(--soft); }
 .inputs { margin: 0 0 16px 22px; padding: 0; list-style: none; }
 .inputs li { padding: 6px 0; overflow-wrap: anywhere; }
 .inputs span { color: var(--soft); }
+details form { margin: 0 0 16px 22px; }
+details .result { margin-left: 22px; }
+.result:not(:empty) { padding-bottom: 20px; }
 code { display: block; margin: 0 0 8px 22px; color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {

@@ -6,6 +6,7 @@
   "dependencies": {
     "@modelcontextprotocol/client": "^2.6.0",
     "@specbench/core": "0.0.0",
+    "@specbench/generator": "0.0.0",
     "@specbench/example-petstore-by-hand": "0.0.0"
   }
 }

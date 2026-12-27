@@ -93,13 +93,20 @@ function readParameters(document: JsonObject, pathItem: JsonObject, operation: J
     const parameter = resolveRef(document, raw);
     const name = String(parameter.name);
     const location = parameter.in as ParameterLocation;
+    // OpenAPI says to ignore these: they come from the body, the response types and the security settings.
+    if (location === 'header' && /^(accept|content-type|authorization)$/i.test(name)) continue;
+    const content = Object.entries(readContent(parameter.content))[0];
+    const style = text(parameter.style) ?? (location === 'query' || location === 'cookie' ? 'form' : 'simple');
     parameters.set(`${location}:${name}`, {
       name,
       location,
       required: location === 'path' || parameter.required === true,
       // OpenAPI 3.1 lets the place that uses a $ref give its own description.
       description: (isObject(raw) ? text(raw.description) : undefined) ?? text(parameter.description),
-      schema: schemaOf(parameter) ?? Object.values(readContent(parameter.content))[0] ?? {},
+      schema: schemaOf(parameter) ?? content?.[1] ?? {},
+      style,
+      explode: typeof parameter.explode === 'boolean' ? parameter.explode : style === 'form',
+      mediaType: content?.[0],
     });
   }
   return [...parameters.values()];

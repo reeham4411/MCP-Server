@@ -1,7 +1,12 @@
 import { createServer as createHttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
-import { createServer as createPetstoreServer } from '@specbench/example-petstore-by-hand';
+import { fileURLToPath } from 'node:url';
+import { loadSpec } from '@specbench/core';
+import { createServer as createHandWrittenServer } from '@specbench/example-petstore-by-hand';
+import { createServerFromSpec } from '@specbench/generator';
+
+const petstoreSpec = fileURLToPath(new URL('../../../specs/petstore.yaml', import.meta.url));
 
 const PETS = [
   { id: 1, name: 'Rex', tag: 'dog' },
@@ -17,12 +22,14 @@ export interface TryResult {
   isError: boolean;
 }
 
-/** Calls a tool on the real hand-written MCP server, connected to a pretend pet shop. */
-export async function tryTool(tool: string, args: Record<string, unknown>): Promise<TryResult> {
+/** Calls a tool on a real MCP server, hand-written or generated, connected to a pretend pet shop. */
+export async function tryTool(server: 'hand-written' | 'generated', tool: string, args: Record<string, unknown>): Promise<TryResult> {
   const requests: string[] = [];
-  const shop = createHttpServer((req, res) => {
+  const shop = createHttpServer(async (req, res) => {
+    let sent = '';
+    for await (const chunk of req) sent += String(chunk);
     requests.push(`${req.method} ${req.url}`);
-    const [status, body] = answer(req.url ?? '/');
+    const [status, body] = req.method === 'POST' ? [201, JSON.parse(sent)] : answer(req.url ?? '/');
     res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
   });
   await new Promise<void>((resolve) => shop.listen(0, '127.0.0.1', resolve));
@@ -31,7 +38,9 @@ export async function tryTool(tool: string, args: Record<string, unknown>): Prom
   try {
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     const baseUrl = `http://127.0.0.1:${(shop.address() as AddressInfo).port}`;
-    await createPetstoreServer({ baseUrl }).connect(serverSide);
+    const mcpServer =
+      server === 'generated' ? createServerFromSpec(await loadSpec(petstoreSpec), { baseUrl }) : createHandWrittenServer({ baseUrl });
+    await mcpServer.connect(serverSide);
     await client.connect(clientSide);
     const result = await client.callTool({ name: tool, arguments: args });
     const text = result.content.map((block) => (block.type === 'text' ? block.text : '')).join('\n');

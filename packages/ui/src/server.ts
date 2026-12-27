@@ -47,8 +47,12 @@ export function createUiServer(): Server {
         return summary ? sendJson(200, summary) : sendJson(404, { error: 'No such API file' });
       }
       if (req.method === 'POST' && pathname === '/api/try') {
-        const { tool, args } = JSON.parse(await readBody(req)) as { tool: string; args: Record<string, unknown> };
-        return sendJson(200, await tryTool(tool, args));
+        const { server, tool, args } = JSON.parse(await readBody(req)) as {
+          server: 'hand-written' | 'generated';
+          tool: string;
+          args: Record<string, unknown>;
+        };
+        return sendJson(200, await tryTool(server, tool, args));
       }
       return sendJson(404, { error: 'Not found' });
     } catch (error) {

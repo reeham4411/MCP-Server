@@ -39,6 +39,12 @@ export interface Parameter {
   required: boolean;
   description?: string;
   schema: JsonObject;
+  /** How lists and objects are written into the request, for example "form" or "deepObject". */
+  style: string;
+  /** Whether each list item or object field is written separately, as in "tag=a&tag=b". */
+  explode: boolean;
+  /** Set when the value is sent as a document of this type, such as "application/json". */
+  mediaType?: string;
 }
 
 export interface RequestBody {
