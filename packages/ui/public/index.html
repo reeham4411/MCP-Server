@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>specbench</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>specbench</h1>
+      <nav aria-label="Steps">
+        <button type="button" data-view="try" aria-pressed="true">Step 0: Use a tool</button>
+        <button type="button" data-view="read" aria-pressed="false">Step 1: Read an API</button>
+      </nav>
+
+      <section id="try">
+        <h2>Ask the pet shop something</h2>
+        <p>Pick a question. Our server takes it to a pretend pet shop and brings back the answer.</p>
+        <div class="asks">
+          <form data-tool="list_pets" novalidate>
+            <h3>Show me the pets</h3>
+            <label>How many? (1 to 100) <input name="limit" type="number" value="2" /></label>
+            <button>Ask</button>
+          </form>
+          <form data-tool="get_pet_by_id" novalidate>
+            <h3>Show me one pet</h3>
+            <label>Pet number (1 to 4) <input name="petId" value="3" /></label>
+            <button>Ask</button>
+          </form>
+        </div>
+        <ol class="flow" id="flow" aria-live="polite">
+          <li><b>You</b><span>Waiting for a question</span></li>
+          <li><b>Our server</b><span></span></li>
+          <li><b>Pet shop</b><span></span></li>
+        </ol>
+        <div id="answer" aria-live="polite"></div>
+      </section>
+
+      <section id="read" hidden>
+        <h2>What can this API do?</h2>
+        <p>Our code reads the API's description file and lists every action it finds.</p>
+        <div class="controls">
+          <label>API <select id="spec"></select></label>
+          <label>Search <input id="search" type="search" placeholder="for example: create" /></label>
+        </div>
+        <p id="count" aria-live="polite"></p>
+        <div id="actions"></div>
+      </section>
+    </main>
+  </body>
+</html>
