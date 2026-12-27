@@ -12,6 +12,8 @@
     "examples/*"
   ],
   "scripts": {
+    "ui": "tsx packages/ui/src/main.ts",
+    "specs:fetch": "node scripts/fetch-specs.mjs",
     "mock": "prism mock specs/petstore.yaml --port 4010",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.mjs run",
