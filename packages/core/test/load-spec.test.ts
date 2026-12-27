@@ -73,6 +73,14 @@ describe('spec features', () => {
     expect(api.operations[0]?.parameters).toMatchObject([{ name: 'id', description: 'own', required: true }, { name: 'page' }]);
   });
 
+  it('adds a path input the spec forgot to declare, and drops one the path does not use', async () => {
+    const parameters = [{ name: 'cert_id', in: 'path', required: true, schema: { type: 'string' } }];
+    const api = await load({ paths: { '/certs/{certificate_id}': { get: { parameters }, delete: {} } } });
+    for (const operation of api.operations) {
+      expect(operation.parameters).toMatchObject([{ name: 'certificate_id', location: 'path', required: true }]);
+    }
+  });
+
   it('uses API-wide security unless the operation sets its own', async () => {
     const api = await load({ security: [{ key: [] }], paths: { '/a': { get: {}, post: { security: [] } } } });
     expect(api.operations.map((o) => o.security)).toEqual([[{ key: [] }], []]);

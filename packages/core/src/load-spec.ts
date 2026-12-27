@@ -78,7 +78,7 @@ function readOperation(
     description: text(operation.description) ?? text(pathItem.description),
     tags: list(operation.tags).map(String),
     deprecated: operation.deprecated === true,
-    parameters: readParameters(document, pathItem, operation),
+    parameters: readParameters(document, path, pathItem, operation),
     requestBody: operation.requestBody === undefined ? undefined : readRequestBody(document, operation.requestBody),
     // An operation's own list replaces the API-wide one, even when it is empty ("no auth here").
     security: list(operation.security ?? document.security) as SecurityRequirement[],
@@ -87,14 +87,17 @@ function readOperation(
 }
 
 /** Parameters can be shared by a whole path. An operation's own version of the same one wins. */
-function readParameters(document: JsonObject, pathItem: JsonObject, operation: JsonObject): Parameter[] {
+function readParameters(document: JsonObject, path: string, pathItem: JsonObject, operation: JsonObject): Parameter[] {
   const parameters = new Map<string, Parameter>();
+  const pathNames = [...path.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1] as string);
   for (const raw of [...list(pathItem.parameters), ...list(operation.parameters)]) {
     const parameter = resolveRef(document, raw);
     const name = String(parameter.name);
     const location = parameter.in as ParameterLocation;
     // OpenAPI says to ignore these: they come from the body, the response types and the security settings.
     if (location === 'header' && /^(accept|content-type|authorization)$/i.test(name)) continue;
+    // Declared for the path, but the path has no place for it, so it could never be sent.
+    if (location === 'path' && !pathNames.includes(name)) continue;
     const content = Object.entries(readContent(parameter.content))[0];
     const style = text(parameter.style) ?? (location === 'query' || location === 'cookie' ? 'form' : 'simple');
     parameters.set(`${location}:${name}`, {
@@ -108,6 +111,13 @@ function readParameters(document: JsonObject, pathItem: JsonObject, operation: J
       explode: typeof parameter.explode === 'boolean' ? parameter.explode : style === 'form',
       mediaType: content?.[0],
     });
+  }
+
+  // Real specs sometimes use a path input without declaring it. The path cannot be called without it.
+  for (const name of pathNames) {
+    const key = `path:${name}`;
+    if (parameters.has(key)) continue;
+    parameters.set(key, { name, location: 'path', required: true, schema: { type: 'string' }, style: 'simple', explode: false });
   }
   return [...parameters.values()];
 }
