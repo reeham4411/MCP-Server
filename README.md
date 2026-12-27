@@ -4,6 +4,8 @@ Generate an MCP server from an OpenAPI spec, then measure whether an agent can a
 
 **Status:** early. It can turn an OpenAPI 3.0 or 3.1 file into a working MCP server, with one tool per operation. Next is the benchmark that measures how well an agent uses those tools. See the [roadmap](docs/ROADMAP.md).
 
+**New here?** The [documentation](docs/README.md) explains everything from the start, in plain language.
+
 ## Try it
 
 Requires Node 24.18 or newer.
